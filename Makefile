@@ -31,3 +31,8 @@ sanitize: $(addsuffix -san,$(TESTS))
 build/%_test-san: tests/%_test.cpp $(CORE) native/scenes.cpp $(HEADERS) | build
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -O1 -fno-omit-frame-pointer \
 		-fsanitize=address,undefined $(filter %.cpp,$^) -o $@
+
+WEB := web/index.html web/style.css web/app.js web/inter.woff2 web/Inter-OFL.txt
+check: build/web_asset.hpp
+build/web_asset.hpp: $(WEB) tools/embed.py | build
+	python3 tools/embed.py $@

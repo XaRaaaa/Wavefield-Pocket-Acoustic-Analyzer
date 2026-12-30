@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0d0e12">
+  <title>Wavefield · Acoustic monitor</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121419'/%3E%3Cpath d='M6 14v4m5-8v12m5-17v22m5-17v12m5-8v4' stroke-linecap='round' stroke-width='3' stroke='%23ffd34e'/%3E%3C/svg%3E">
+  <!-- font-license -->
+  <!-- style.css -->
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a href="#monitor" class="brand" aria-label="Wavefield home">
+      <svg viewBox="0 0 40 36" aria-hidden="true"><path d="M2 16v4m6-9v14m6-21v28m6-20v12m6-17v22m6-16v10m6-7v4"/></svg>
+      Wavefield
+    </a>
+    <nav aria-label="Main">
+      <a id="tabMonitor" href="#monitor" aria-current="page"><i data-icon="activity"></i>Monitor</a>
+      <a id="tabClips" href="#clips"><i data-icon="folder"></i>Clips<span id="count">0</span></a>
+    </nav>
+    <button class="device bare" id="about" aria-label="Device information">
+      <i data-icon="cpu"></i><span id="device">Connecting</span><i data-icon="info"></i>
+    </button>
+  </div>
+</header>
+<main class="wrap">
+  <div id="connection" role="alert" hidden></div>
+  <section id="monitor">
+    <div class="toolbar">
+      <div class="title"><h1>Audio monitor</h1><span id="state" class="badge"><b></b>Connecting</span></div>
+      <div class="actions">
+        <label class="selector" id="sourceWrap" hidden>
+          <i data-icon="waves"></i>
+          <select id="source" aria-label="Simulated audio source">
+            <option value="2">Forest chorus</option>
+            <option value="3">1 kHz tone</option>
+            <option value="4">Frequency sweep</option>
+            <option value="5">Motor &amp; impact</option>
+          </select>
+          <i data-icon="down"></i>
+        </label>
+        <button id="pause" title="Freeze the display. Audio capture continues."><i data-icon="pause"></i><span>Pause</span></button>
+        <button class="primary save" disabled title="Save the most recent six seconds"><i data-icon="record"></i><span>Save clip</span></button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="panel chart" id="waterfall">
+        <div class="panelTop">
+          <h2>Spectrogram</h2>
+          <div class="legend"><span>−90</span><div></div><span>−10 dBFS</span></div>
+          <label class="range">
+            <select id="span" aria-label="Spectrogram time range"><option value="12">12 s</option><option value="6">6 s</option><option value="3">3 s</option></select>
+            <i data-icon="down"></i>
+          </label>
+          <button id="expand" class="bare" aria-label="Expand spectrogram" title="Expand spectrogram"><i data-icon="expand"></i></button>
+        </div>
+        <div class="plot">
+          <canvas id="spectrogram" aria-label="Spectrogram of the most recent audio"></canvas>
+          <output class="tip" hidden></output>
+        </div>
+      </section>
+      <section class="panel chart" id="spectrumPanel">
+        <div class="panelTop">
+          <h2>Frequency spectrum</h2>
+          <label class="switchLabel" title="Hold the highest value seen at each frequency">
+            Peak hold<input id="hold" type="checkbox" role="switch">
+          </label>
+        </div>
+        <div class="plot">
+          <canvas id="spectrum" aria-label="Frequency spectrum in dBFS"></canvas>
+          <output class="tip" hidden></output>
+        </div>
+      </section>
+      <aside>
+        <section class="panel signal">
+          <div class="panelTop"><h2>Signal level</h2><span id="clipping" hidden>CLIPPING</span><i data-icon="activity"></i></div>
+          <div class="readout"><span id="rms">—</span><span class="units">dBFS</span><small>RMS</small></div>
+          <div class="meter" aria-hidden="true"><div></div><b></b></div>
+          <div class="scale"><span>−60</span><span>−45</span><span>−30</span><span>−15</span><span>0</span></div>
+          <div class="stats">
+            <div><p>Peak level</p><strong id="peak">—</strong> <span class="units">dBFS</span></div>
+            <div><p>Dominant</p><strong id="frequency">—</strong> <span class="units">Hz</span></div>
+          </div>
+          <canvas id="scope" aria-label="Eight milliseconds of amplitude-normalized waveform"></canvas>
+        </section>
+        <section class="panel trigger">
+          <div class="panelTop">
+            <h2><i data-icon="bolt"></i>Auto capture</h2>
+            <input type="checkbox" id="arm" aria-label="Auto capture" role="switch">
+          </div>
+          <p id="triggerHint">Save a clip when the signal peak crosses the threshold.</p>
+          <div class="threshold">
+            <label for="threshold">Threshold</label>
+            <button id="autoSet" title="Set the threshold 6 dB above typical peaks from the past three seconds">Auto-set</button>
+            <output id="thresholdValue" for="threshold">−22 dBFS</output>
+          </div>
+          <input type="range" id="threshold" min="-60" max="-3" value="-22" step="1">
+          <div class="scale"><span>−60 dBFS</span><span>−3 dBFS</span></div>
+          <div class="timing">
+            <div class="split"><span></span><b></b><span></span></div>
+            <div class="explain"><span><strong>4 s</strong> before</span><span><strong>2 s</strong> after</span></div>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <section id="clips" hidden>
+    <div class="toolbar">
+      <div class="title"><h1>Saved clips</h1><span id="capacity"></span></div>
+      <button class="primary save" disabled><i data-icon="record"></i><span>Save clip</span></button>
+    </div>
+    <p class="note">Clips stay in memory until restart. After eight clips, each new recording replaces the oldest. Download any you want to keep.</p>
+    <div id="library"></div>
+    <div class="empty panel" id="empty">
+      <i data-icon="waves"></i>
+      <h2>No clips yet</h2>
+      <p>Save the last six seconds or turn on auto capture in the monitor.</p>
+      <a href="#monitor">Open monitor <i data-icon="arrow"></i></a>
+    </div>
+  </section>
+  <footer><i data-icon="signal"></i><span>16 kHz</span><b></b><span>Mono</span><b></b><span>16-bit PCM</span>
+    <b></b><span>1,024-point FFT</span><span class="clock"><i data-icon="clock"></i><span id="elapsed">00:00:00</span></span>
+  </footer>
+</main>
+
+<template id="clipTemplate">
+  <article class="panel clip">
+    <div class="clipLabel"><h2></h2><p></p></div>
+    <button class="play" aria-label="Play clip"><i data-icon="play"></i></button>
+    <div class="wave"><canvas aria-label="Clip waveform"></canvas><input type="range" min="0" max="6" value="0" step=".01" aria-label="Seek"></div>
+    <span class="duration">0:06</span>
+    <button class="download" title="Download WAV"><i data-icon="download"></i>WAV</button>
+    <button class="remove bare" aria-label="Delete clip"><i data-icon="trash"></i></button>
+  </article>
+</template>
+<dialog id="info">
+  <div class="panelTop"><h2>Device information</h2><button class="bare close" aria-label="Close"><i data-icon="close"></i></button></div>
+  <p id="description"></p>
+  <dl>
+    <div><dt>Input</dt><dd id="input"></dd></div>
+    <div><dt>Audio buffer</dt><dd id="fill"></dd></div>
+    <div><dt>Input errors</dt><dd id="errors"></dd></div>
+    <div><dt>Resolution</dt><dd>15.625 Hz · 32 ms hop</dd></div>
+    <div><dt>Window</dt><dd>Hann · 50% overlap</dd></div>
+  </dl>
+  <p>Levels are digital dBFS. The dominant frequency is the strongest spectral peak. Pause freezes the charts while capture continues.</p>
+</dialog>
+<dialog id="confirm">
+  <h2>Delete this clip?</h2><p>The recording will be removed from memory.</p>
+  <div class="actions"><button class="close">Cancel</button><button id="delete" class="danger">Delete</button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<!-- app.js -->
+</body>
+</html>
