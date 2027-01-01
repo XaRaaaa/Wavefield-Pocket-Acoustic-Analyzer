@@ -9,3 +9,7 @@ The recorder keeps the last six seconds in a ring buffer. Automatic capture wait
 For a repeatable test of the trigger, `make check` also feeds the recorder 20 seconds of motor noise and impacts. At −10 dBFS, three impacts should produce clips after the buffer warms up.
 
 `make check` also packs the charts and clip player into a single gzip asset with Python 3. This keeps the page usable on the device’s own Wi-Fi network, even without internet access. [Inter](web/Inter-OFL.txt) is bundled locally.
+
+## Try it on Linux
+
+Run `make demo` and open [localhost on port 3000](http://127.0.0.1:3000/). Use `./build/wavefield --stdin` for raw audio from a microphone. The expected format is 16 kHz, mono, signed 16-bit little-endian PCM. Run `make browser` with Playwright and Chromium installed to exercise the controls.
